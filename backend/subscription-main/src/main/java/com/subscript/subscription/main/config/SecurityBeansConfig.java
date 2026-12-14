@@ -31,6 +31,10 @@ import org.springframework.security.config.Customizer;
 @RequiredArgsConstructor
 public class SecurityBeansConfig {
 
+    @org.springframework.beans.factory.annotation.Value("${app.cors.allowed-origins:http://localhost:4200}")
+    private String allowedOrigins;
+
+
     private final CustomUserDetailsService customUserDetailsService;
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
@@ -84,6 +88,10 @@ public class SecurityBeansConfig {
                         // (400/403/500) surface instead of being masked as 401 by the
                         // authenticationEntryPoint on the anonymous /error forward.
                         .requestMatchers("/error")
+                        .permitAll()
+
+                        // API documentation (Swagger UI) and landing redirect
+                        .requestMatchers("/", "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**")
                         .permitAll()
 
                         // IT Admin
@@ -193,7 +201,7 @@ public CorsConfigurationSource corsConfigurationSource() {
 
     CorsConfiguration configuration = new CorsConfiguration();
 
-    configuration.setAllowedOrigins(List.of("http://localhost:4200"));
+    configuration.setAllowedOrigins(List.of(allowedOrigins.split(",")));
     configuration.setAllowedMethods(List.of(
             "GET",
             "POST",
